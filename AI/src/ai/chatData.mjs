@@ -58,15 +58,72 @@ function matches(q, key) {
 
 const fill = (s) => s.replace(/\{pro\}/g, () => (Math.random() < PRO_RATE ? "ប្រូ" : ""));
 
-export async function findChatReply(input) {
+// ===== Comparison & how-it-works extraction =====
+// Patterns operate on normalized text (spaces/punct removed, ដ→ត, ប្រូ removed).
+const CMP_PATTERNS = [
+  /^(?:តើ)?(.+?)ខុសពី(.+?)(?:តូចម្តេច|យ៉ាងម៉េច|តែរ|ណា|ទេ)?$/,
+  /^(?:តើ)?(.+?)និង(.+?)ខុសគ្នា(?:យ៉ាងណា|តូចម្តេច|យ៉ាងម៉េច)?$/,
+  /^(?:តើ)?(.+?)និង(.+?)(?:មានតួនាទីអ្វី|មានតួនាទីអ្វីខ្លះ|ជាអ្វី|ធ្វើអ្វី)$/,
+  /^(?:តើ)?(.+?)vs(.+?)$/i,
+  /^how(?:is|are)?(.+?)differentfrom(.+?)$/i,
+  /^(?:the)?differencebetween(.+?)and(.+?)$/i,
+  /^compare(.+?)and(.+?)$/i,
+  /^compare(.+?)vs(.+?)$/i,
+];
+const HOW_KM = /^(?:តើ)?(.+?)(?:តំណើរការ|ធ្វើការ)(?:យ៉ាង)?(?:តូចម្តេច|ម៉េច|ណា)$/;
+const HOW_EN = /^how(?:does|do)?(.+?)work(?:s)?$/i;
+
+function extractComparison(input) {
   const q = norm(input);
-  if (!q) return null;
-  const lang = /[\u1780-\u17FF]/.test(String(input)) ? "km" : "en";
-  const rules = await loadRules();
-  const hit = rules.find((r) => Array.isArray(r.keys) && r.keys.some((k) => matches(q, k)));
+  for (const re of CMP_PATTERNS) {
+    const m = q.match(re);
+    if (m && m[1] && m[2]) {
+      const a = m[1].trim(), b = m[2].trim();
+      if (a && b && a !== b) return [a, b].sort();
+    }
+  }
+  return null;
+}
+
+function extractHow(input) {
+  const q = norm(input);
+  const m = q.match(HOW_KM) || q.match(HOW_EN);
+  return m && m[1] ? m[1].trim() : null;
+}
+
+function answerFrom(hit, lang) {
   if (!hit) return null;
   const list = lang === "km" ? hit.km : hit.en;
   if (!Array.isArray(list) || list.length === 0) return null;
   const text = list[Math.floor(Math.random() * list.length)];
   return lang === "km" ? fill(text) : text.replaceAll("{pro}", "");
+}
+
+export async function findChatReply(input) {
+  const q = norm(input);
+  if (!q) return null;
+  const lang = /[\u1780-\u17FF]/.test(String(input)) ? "km" : "en";
+  const rules = await loadRules();
+
+  // 1. Comparison (e.g. "តើ Docker ខុសពី Kubernetes ដូចម្តេច?")
+  const cmpTerms = extractComparison(input);
+  if (cmpTerms) {
+    const key = "=cmp:" + cmpTerms.join("|");
+    const hit = rules.find((r) => Array.isArray(r.keys) && r.keys.includes(key));
+    const ans = answerFrom(hit, lang);
+    if (ans) return ans;
+  }
+
+  // 2. How-it-works (e.g. "Blockchain ដំណើរការយ៉ាងម៉េច?")
+  const howTerm = extractHow(input);
+  if (howTerm) {
+    const key = "=how:" + howTerm;
+    const hit = rules.find((r) => Array.isArray(r.keys) && r.keys.includes(key));
+    const ans = answerFrom(hit, lang);
+    if (ans) return ans;
+  }
+
+  // 3. Regular key matching
+  const hit = rules.find((r) => Array.isArray(r.keys) && r.keys.some((k) => matches(q, k)));
+  return answerFrom(hit, lang);
 }
