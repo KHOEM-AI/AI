@@ -37,3 +37,5 @@ eval/q200_raw/
 # KHOEM dataset (ធំ មិនដាក់ក្នុង git)
 data_clean/clean/*.jsonl
 data_clean/backup_original/
+src/ai/*.bak-*
+scripts/*.bak-*
