@@ -93,7 +93,8 @@ const HELP_EN =
   "- /patch path (then content on next lines)  propose a code change (needs approval)\n" +
   "- /approve id  approve and write the file for real\n" +
   "- /reject id  reject a proposal\n" +
-  "- /proposals  list pending proposals";
+  "- /proposals  list pending proposals\n" +
+  "- /cidc  search CIDC data, create projects from templates (needs approval)";
 
 const lang = detectLanguage;
 
@@ -156,6 +157,13 @@ export async function khoemReply(conversation, honorific = "បង", onStage = n
     return "✅ បានបដិសេធ proposal: " + proposalId;
   }
   // ===== END NEW =====
+
+  // CIDC: search data and create projects from templates (writing needs approval)
+  if (/^\/cidc(?:\s|$)/i.test(last)) {
+    onStage?.("TOOL_CALL", "cidc command");
+    const { cidcChatReply } = await import("./cidcChat.mjs");
+    return cidcChatReply(last);
+  }
 
   if (q === "/langs") {
     const { languages } = await getCentralLanguageRegistry();
