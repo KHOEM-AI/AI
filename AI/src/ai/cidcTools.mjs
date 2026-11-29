@@ -72,3 +72,33 @@ export async function cidcWrite({ templateId, name, actor = "ai", approvalId = n
     },
   });
 }
+
+// ---- Runners for /api/tools/:id/execute and the agent. The caller's executeTool applies policy. ----
+const FILTER_KEYS = ["query", "category", "language", "domain", "kind", "verification_status"];
+const bad = (m) => Object.assign(new Error(m), { status: 400 });
+
+export function cleanSearchInput(input = {}) {
+  const collection = input.collection;
+  if (typeof collection !== "string" || !/^[a-z-]{1,30}$/.test(collection)) throw bad("input.collection is required");
+  const filters = {};
+  for (const k of FILTER_KEYS) {
+    if (typeof input[k] === "string" && input[k].length <= 100) filters[k] = input[k];
+  }
+  const limit = Number.parseInt(input.limit, 10);
+  filters.limit = Number.isFinite(limit) ? Math.min(Math.max(limit, 1), 50) : 20;
+  const offset = Number.parseInt(input.offset, 10);
+  if (Number.isFinite(offset) && offset > 0) filters.offset = offset;
+  return { collection, filters };
+}
+
+export async function searchRaw(input = {}) {
+  const { collection, filters } = cleanSearchInput(input);
+  return { ok: true, ...(await client().search(collection, filters)) };
+}
+
+export async function scaffoldRaw(input = {}) {
+  const { templateId, name } = input;
+  if (typeof templateId !== "string" || !/^[a-z0-9-]{1,60}$/.test(templateId)) throw bad("input.templateId is required");
+  if (typeof name !== "string" || !NAME_RE.test(name)) throw bad("invalid project name");
+  return { ok: true, ...(await client().scaffold(templateId, name)) };
+}

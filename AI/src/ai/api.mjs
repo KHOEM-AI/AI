@@ -1,5 +1,5 @@
 import "./toolRegistry.bootstrap.mjs";
-import { cidcWrite } from "./cidcTools.mjs";
+import { cidcWrite, searchRaw as cidcSearchRaw, scaffoldRaw as cidcScaffoldRaw } from "./cidcTools.mjs";
 import { basename as cidcBasename } from "node:path";
 import crypto from "node:crypto";
 import { khoemReply } from "./khoem.mjs";
@@ -315,6 +315,9 @@ export function registerApi(app) {
       if (!q) throw bad("ត្រូវការ input.q");
       return run("/find " + q);
     },
+    // CIDC read-only. cidc-write is NOT here: it needs human approval via /api/cidc/write.
+    "cidc-search": (input) => cidcSearchRaw(input),
+    "cidc-scaffold": (input) => cidcScaffoldRaw(input),
   };
   app.post("/api/tools/:id/execute", guard, policy("tool.find"), wrap(async (req) => {
     const id = req.params.id;
