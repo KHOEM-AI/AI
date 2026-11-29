@@ -5,6 +5,7 @@ import { join, relative } from "node:path";
 
 const HOME = homedir();
 const KEI_ROOT = process.env.KEI_ROOT || join(HOME, "KEI");
+const CIDC_ROOT = process.env.CIDC_ROOT || join(HOME, "Central-Intelligence-Data-Core");
 
 // Any HTTP reply (even 404) = up; no reply/timeout = down.
 async function ping(url) {
@@ -23,14 +24,16 @@ const TARGETS = {
   "KSV": "http://127.0.0.1:4000/",
   "KHOEM_AI": "http://127.0.0.1:8790/health",
   "EI-T": "http://127.0.0.1:3100/health",
+  "MI-K": "http://127.0.0.1:5176/",
 };
 
 // No server/port: "ready" = the files are present (not a running process).
 const READY = {
   "khoem-now": () => existsSync(join(HOME, "khoem-now", "package.json")),
+  // Protection system now lives in Central-Intelligence-Data-Core (per-project baselines in security/.baselines/).
   "KEI": () =>
-    existsSync(join(KEI_ROOT, "security", "file-integrity", "integrity.mjs")) &&
-    existsSync(join(KEI_ROOT, "security", ".baseline.json")),
+    existsSync(join(CIDC_ROOT, "security", "file-integrity", "integrity.mjs")) &&
+    existsSync(join(CIDC_ROOT, "security", ".baselines", "KEI.json")),
 };
 
 export const keiRouter = express.Router();
@@ -77,8 +80,11 @@ keiRouter.post("/eit", async (req, res) => {
 });
 
 // ---- Protection coverage (read-only): roots.json + .baselines/*.json vs files on disk ----
-const SEC = join(KEI_ROOT, "security");
-const SKIP_DIRS = new Set(["node_modules", ".git", ".expo", "dist"]);
+const SEC = join(CIDC_ROOT, "security"); // protection system lives in Central-Intelligence-Data-Core
+// Mirror of Central-Intelligence-Data-Core/security/file-integrity/integrity.mjs, so the % compares like with like.
+const SKIP_DIRS = new Set(["node_modules", ".git", ".expo", "dist", "build", "coverage", ".vite", ".pnpm-store", ".cache", ".baselines", "__pycache__"]);
+const ROOT_ONLY_SKIP = new Set(["data", "data_clean", "output", "logs", "tmp", "corpus-sample"]);
+const SKIP_FILE = /(\.(log|pid|tmp)$)|\.bak|\.backup|\.before-|\.broken-backup|\.zoom-backup|^\.baseline\.json$|^\.integrity\.log$/;
 const CANDIDATES = [{ name: "CAI", path: "~/CAI" }, { name: "khoem-now", path: "~/khoem-now" }];
 const expand = (p) => p.replace(/^~/, HOME);
 
@@ -91,8 +97,8 @@ function listFiles(root, cap = 20000) {
     try { ents = readdirSync(d, { withFileTypes: true }); } catch { continue; }
     for (const e of ents) {
       const p = join(d, e.name);
-      if (e.isDirectory()) { if (!SKIP_DIRS.has(e.name)) stack.push(p); }
-      else if (e.isFile()) out.add(relative(root, p));
+      if (e.isDirectory()) { if (!SKIP_DIRS.has(e.name) && !(d === root && ROOT_ONLY_SKIP.has(e.name))) stack.push(p); }
+      else if (e.isFile() && !SKIP_FILE.test(e.name)) out.add(relative(root, p));
     }
   }
   return { files: out, capped: out.size >= cap };

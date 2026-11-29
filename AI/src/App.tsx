@@ -2,6 +2,8 @@ import khoemLogo from "./assets/khoem-ai-logo.webp";
 import { Fragment, useEffect, useRef, useState } from "react";
 import HeartbeatLogo from "./components/HeartbeatLogo";
 import NotificationBell from "./components/NotificationBell";
+import MenuGlyph from "./components/MenuGlyph";
+import TransportGallery from "./components/TransportGallery";
 import { useChat } from "./hooks/useChat";
 import AIStatus from "./components/AIStatus";
 import ControlCenter from "./components/ControlCenter";
@@ -16,6 +18,7 @@ import LearningCenter from "./components/LearningCenter";
 import ApiCenter from "./components/ApiCenter";
 import KeiCenter from "./components/KeiCenter";
 import DataCenter from "./components/DataCenter";
+import CidcCenter from "./components/CidcCenter";
 import { lazy, Suspense } from "react";
 const AvStudio = lazy(() => import("./components/AvStudio"));
 const KhoemStudio = lazy(() => import("./studio/KhoemStudio"));
@@ -36,9 +39,27 @@ import MenuIcon from "./components/MenuIcon";
 import VaultPanel from "./components/VaultPanel";
 
 function AppInner() {
+  const [showTransportGallery, setShowTransportGallery] = useState(false);
+  const [transportGalleryTab, setTransportGalleryTab] = useState<"phones" | "aircraft">("phones");
   const [honorific, setHonorific] = useState<Honorific | null>(() => loadHonorific());
   const [showHonorific, setShowHonorific] = useState(false);
   const [language, setLanguage] = useState<LanguageCode>(() => loadLanguage());
+  const [theme, setTheme] = useState<"day" | "night">(() => {
+    try {
+      return localStorage.getItem("khoem-ai:theme") === "day" ? "day" : "night";
+    } catch {
+      return "night";
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem("khoem-ai:theme", theme);
+    } catch {
+      // Storage may be disabled.
+    }
+  }, [theme]);
   const [showLanguage, setShowLanguage] = useState(false);
   const [khoemLanguageOptions, setKhoemLanguageOptions] = useState<LanguageOption[]>([]);
   const [languageError, setLanguageError] = useState(false);
@@ -101,6 +122,7 @@ function AppInner() {
   const [showVault, setShowVault] = useState(false);
   const [showApiCenter, setShowApiCenter] = useState(false);
   const [showDataCenter, setShowDataCenter] = useState(false);
+  const [showCidc, setShowCidc] = useState(false);
   const [showThreeDStudio, setShowThreeDStudio] = useState(false);
   const [showAvStudio, setShowAvStudio] = useState(false);
   const [showKhoemStudio, setShowKhoemStudio] = useState(false);
@@ -112,7 +134,7 @@ function AppInner() {
     : showCodeCenter ? "code" : showAuditMetrics ? "audit" : showObservability ? "observability"
     : showManagement ? "management" : showSafety ? "safety" : showKei ? "kei"
     : showToolRegistry ? "tools" : showLearningCenter ? "learning" : showApiCenter ? "api"
-    : showDataCenter ? "data" : showThreeDStudio ? "threed"
+    : showDataCenter ? "data" : showCidc ? "cidc" : showThreeDStudio ? "threed"
     : showAvStudio ? "av" : showKhoemStudio ? "studio" : "";
   useEffect(() => {
     const setters: Record<string, (v: boolean) => void> = {
@@ -120,7 +142,7 @@ function AppInner() {
       code: setShowCodeCenter, audit: setShowAuditMetrics, observability: setShowObservability,
       management: setShowManagement, safety: setShowSafety, kei: setShowKei,
       tools: setShowToolRegistry, learning: setShowLearningCenter, api: setShowApiCenter,
-      data: setShowDataCenter, threed: setShowThreeDStudio,
+      data: setShowDataCenter, cidc: setShowCidc, threed: setShowThreeDStudio,
       av: setShowAvStudio, studio: setShowKhoemStudio,
     };
     try {
@@ -195,7 +217,7 @@ function AppInner() {
 
   return (
     <LanguageProvider value={language}>
-      <div className="app">
+      <div className="app" data-theme={theme}>
         <header className="app__header">
           <button className="app__menu-btn" onClick={() => setShowMenu(true)} aria-label={t.menuOpen}>
             <span className="app__menu-line" />
@@ -229,7 +251,8 @@ function AppInner() {
               </div>
 
               <nav className="app__sidebar-nav">
-                <div className="app__sidebar-section">{"📊 ត្រួតពិនិត្យប្រព័ន្ធ"}</div>
+                <div className="app__sidebar-section">{t.sectionSystem}</div>
+
                 <button className="app__sidebar-item" onClick={() => { setShowStatus(true); setShowMenu(false); }}>
                   <MenuIcon name="status" />{t.navStatus}
                 </button>
@@ -246,7 +269,7 @@ function AppInner() {
                   <MenuIcon name="manage" />{k("ai.menu.management") || "Management"}
                 </button>
 
-                <div className="app__sidebar-section">{"💻 កូដ & ឧបករណ៍"}</div>
+                <div className="app__sidebar-section">{t.sectionCode}</div>
                 <button className="app__sidebar-item" onClick={() => { setShowPatchDashboard(true); setShowMenu(false); }}>
                   <MenuIcon name="patch" />{k("ai.menu.patchDashboard") || "Patch Dashboard"}
                 </button>
@@ -258,6 +281,9 @@ function AppInner() {
                 </button>
                 <button className="app__sidebar-item" onClick={() => { setShowApiCenter(true); setShowMenu(false); }}><MenuIcon name="api" />API Center</button>
                 <button className="app__sidebar-item" onClick={() => { setShowDataCenter(true); setShowMenu(false); }}><MenuIcon name="data" />Data Center</button>
+                <button className="app__sidebar-item" onClick={() => { setShowCidc(true); setShowMenu(false); }}>
+                  <MenuIcon name="data" />CIDC · Central Intelligence Data Core
+                </button>
                 <button className="app__sidebar-item" onClick={() => { setShowKsv(true); setShowMenu(false); }}><MenuIcon name="device" />KSV · General Device Control</button>
 
                 <div className="app__sidebar-section">{"📷 កាមេរ៉ា · រូបភាព · វីដេអូ"}</div>
@@ -279,35 +305,50 @@ function AppInner() {
                 <button className="app__sidebar-item" onClick={() => { setShowHonorific(true); setShowMenu(false); }}>
                   <MenuIcon name="person" />{t.navHonorific}
                 </button>
+
+                <button
+                  className="app__sidebar-item app__theme-toggle"
+                  onClick={() => setTheme((current) => current === "night" ? "day" : "night")}
+                  aria-label={theme === "day" ? t.themeDay : t.themeNight}
+                  aria-pressed={theme === "day"}
+                >
+                  <MenuGlyph name={theme === "day" ? "sun" : "moon"} />
+                  <span>{theme === "day" ? t.themeDay : t.themeNight}</span>
+                  <span className="app__theme-indicator">
+                    {theme === "day" ? "DAY" : "NIGHT"}
+                  </span>
+                </button>
+
                 <button className="app__sidebar-item" onClick={() => setShowLanguage((v) => !v)}>
                   <MenuIcon name="globe" />{t.navLanguage} · {khoemLanguageOptions.find((o) => o.code === language)?.label ?? language}
                 </button>
+
                 {showLanguage && (
                   <div className="language-panel__list language-panel__list--inline">
-                    {languageError && khoemLanguageOptions.length === 0 && (
-                      <div className="language-option" role="alert">
-                        ទាញយកបញ្ជីភាសាមិនបាន
-                      </div>
-                    )}
-                    {khoemLanguageOptions.map((o) => (
-                      <button
-                        key={o.code}
-                        className={`language-option${language === o.code ? " language-option--active" : ""}`}
-                        onClick={() => { handleSelectLanguage(o.code); setShowLanguage(false); setShowMenu(false); }}
-                      >
-                        <span className="language-option__flag">{o.flag}</span>
-                        <span className="language-option__names">
-                          <span className="language-option__native">{o.label}</span>
-                          <span className="language-option__en">{o.nameEn}</span>
-                        </span>
-                        {language === o.code && <span className="language-option__check">✓</span>}
-                      </button>
-                    ))}
+                    <button
+                      className={`language-option${language === "en" ? " language-option--active" : ""}`}
+                      onClick={() => { handleSelectLanguage("en"); setShowLanguage(false); setShowMenu(false); }}
+                    >
+                      <span className="language-option__names">
+                        <span className="language-option__native">English</span>
+                      </span>
+                      {language === "en" && <span className="language-option__check">✓</span>}
+                    </button>
+                    <button
+                      className={`language-option${language === "km" ? " language-option--active" : ""}`}
+                      onClick={() => { handleSelectLanguage("km"); setShowLanguage(false); setShowMenu(false); }}
+                    >
+                      <span className="language-option__names">
+                        <span className="language-option__native">ខ្មែរ</span>
+                      </span>
+                      {language === "km" && <span className="language-option__check">✓</span>}
+                    </button>
                     <button className="language-panel__back" onClick={() => setShowLanguage(false)}>
                       ← {t.languageClose}
                     </button>
                   </div>
                 )}
+
                 {messages.length > 0 && (
                   <button className="app__sidebar-item" onClick={handleNewChat}>
                     <MenuIcon name="clear" />{t.navClearChat}
@@ -349,6 +390,24 @@ function AppInner() {
 
           {error && <div className="error-banner">{error}</div>}
         </main>
+
+        {showTransportGallery && (
+          <div className="tg-modal">
+            <div className="tg-modal-bar">
+              <span>KHOEM-AI Gallery</span>
+              <button
+                type="button"
+                onClick={() => setShowTransportGallery(false)}
+                aria-label="Close Gallery"
+              >
+                ✕ Close
+              </button>
+            </div>
+            <div className="tg-modal-content">
+              <TransportGallery initialTab={transportGalleryTab} />
+            </div>
+          </div>
+        )}
 
         <footer className="app__composer">
           <textarea
@@ -394,9 +453,10 @@ function AppInner() {
         {showLearningCenter && <ErrorBoundary onClose={() => setShowLearningCenter(false)}><LearningCenter onClose={() => setShowLearningCenter(false)} /></ErrorBoundary>}
         {showApiCenter && <ErrorBoundary onClose={() => setShowApiCenter(false)}><ApiCenter onClose={() => setShowApiCenter(false)} /></ErrorBoundary>}
         {showDataCenter && <ErrorBoundary onClose={() => setShowDataCenter(false)}><DataCenter onClose={() => setShowDataCenter(false)} /></ErrorBoundary>}
+        {showCidc && <ErrorBoundary onClose={() => setShowCidc(false)}><CidcCenter onClose={() => setShowCidc(false)} /></ErrorBoundary>}
         {showThreeDStudio && <ErrorBoundary onClose={() => setShowThreeDStudio(false)}><ThreeDStudio onClose={() => setShowThreeDStudio(false)} /></ErrorBoundary>}
         {showAvStudio && <ErrorBoundary onClose={() => setShowAvStudio(false)}><Suspense fallback={null}><AvStudio onClose={() => setShowAvStudio(false)} /></Suspense></ErrorBoundary>}
-        {showKhoemStudio && <ErrorBoundary onClose={() => setShowKhoemStudio(false)}><Suspense fallback={null}><KhoemStudio onClose={() => setShowKhoemStudio(false)} onOpenAv={() => { setShowKhoemStudio(false); setShowAvStudio(true); }} onOpen3d={() => { setShowKhoemStudio(false); setShowThreeDStudio(true); }} /></Suspense></ErrorBoundary>}
+        {showKhoemStudio && <ErrorBoundary onClose={() => setShowKhoemStudio(false)}><Suspense fallback={null}><KhoemStudio onOpenGallery={(tab) => { setTransportGalleryTab(tab); setShowTransportGallery(true); }} onClose={() => setShowKhoemStudio(false)} onOpenAv={() => { setShowKhoemStudio(false); setShowAvStudio(true); }} onOpen3d={() => { setShowKhoemStudio(false); setShowThreeDStudio(true); }} /></Suspense></ErrorBoundary>}
         {showCai && <ErrorBoundary onClose={() => setShowCai(false)}><CaiScan onClose={() => setShowCai(false)} /></ErrorBoundary>}
         {showKsv && <ErrorBoundary onClose={() => setShowKsv(false)}><KsvPanel onClose={() => setShowKsv(false)} /></ErrorBoundary>}
 

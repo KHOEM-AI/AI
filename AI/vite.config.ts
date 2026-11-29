@@ -78,6 +78,27 @@ export default defineConfig({
         rewrite: (p) => p.replace(/^\/cidc/, ""),
       },
 
+      // KI API (token added here; only the routes this UI needs)
+      "/ki": {
+        target: "http://127.0.0.1:5001",
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/ki/, ""),
+        headers: kiToken() ? { "x-ki-token": kiToken() } : {},
+        bypass(req, res) {
+          const path = (req.url ?? "").replace(/^\/ki/, "").split("?")[0].replace(/\/+$/, "");
+          const ok = /^(GET|POST) \/api\/(colors|scans)$/.test(`${req.method} ${path}`) ||
+            `${req.method} ${path}` === "POST /api/scan" ||
+            req.method === "GET" && (path === "/api/healthz" || path === "/api/registry" || /^\/api\/registry\/[a-z0-9-]+$/.test(path) || path === "/api/notifications") ||
+            req.method === "POST" && path === "/api/notifications/read";
+          if (!ok) {
+            res.statusCode = 403;
+            res.setHeader("Content-Type", "application/json");
+            res.end(JSON.stringify({ error: "KI route not allowed" }));
+            return false;
+          }
+        },
+      },
+
       // KSV Gateway
       "/ksv-api": {
         target: "http://127.0.0.1:4000",
@@ -88,12 +109,10 @@ export default defineConfig({
         },
       },
 
-      // KI central API (own service, port 5001); the token is added here
-      "^/ki/": {
-        target: "http://127.0.0.1:5001",
+      // Generated voice files (served by the AI backend)
+      "/audio": {
+        target: "http://127.0.0.1:8787",
         changeOrigin: true,
-        rewrite: (p) => p.replace(/^\/ki/, ""),
-        headers: { "x-ki-token": kiToken() },
       },
 
       // AI Backend

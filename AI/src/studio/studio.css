@@ -462,3 +462,196 @@
     transition: none;
   }
 }
+/* KHOEM-AI STUDIO - DAY MODE (SKY WHITE) */
+html[data-theme="day"] .ks-root {
+  --ks-bg: #EEF7FD;
+  --ks-panel: #FBFDFF;
+  --ks-panel-2: #F1F7FC;
+  --ks-line: #B9D6EE;
+  --ks-text: #1E3A56;
+  --ks-dim: #4A6784;
+  --ks-accent: #2B7BB9;
+  background: #EEF7FD !important;
+  color: #1E3A56 !important;
+}
+
+html[data-theme="day"] .ks-root .ks-side {
+  background: #FBFDFF !important;
+  border-color: #B9D6EE !important;
+}
+
+html[data-theme="day"] .ks-root .ks-main,
+html[data-theme="day"] .ks-root .ks-home,
+html[data-theme="day"] .ks-root .ks-editor {
+  background: #EEF7FD !important;
+  color: #1E3A56 !important;
+}
+
+html[data-theme="day"] .ks-root h1,
+html[data-theme="day"] .ks-root h2,
+html[data-theme="day"] .ks-root h3,
+html[data-theme="day"] .ks-root .ks-title,
+html[data-theme="day"] .ks-root .ks-home * {
+  color: #1E3A56 !important;
+  -webkit-text-fill-color: #1E3A56 !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="day"] .ks-root .ks-dim,
+html[data-theme="day"] .ks-root .ks-lane-label,
+html[data-theme="day"] .ks-root .ks-ruler,
+html[data-theme="day"] .ks-root .ks-empty {
+  color: #4A6784 !important;
+  -webkit-text-fill-color: #4A6784 !important;
+}
+
+html[data-theme="day"] .ks-root .ks-prompt {
+  background: #FFFFFF !important;
+  border: 1px solid #A5C9E6 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="day"] .ks-root .ks-prompt input,
+html[data-theme="day"] .ks-root .ks-prompt textarea,
+html[data-theme="day"] .ks-root input,
+html[data-theme="day"] .ks-root textarea,
+html[data-theme="day"] .ks-root select {
+  background: #FFFFFF !important;
+  color: #1E3A56 !important;
+  -webkit-text-fill-color: #1E3A56 !important;
+  border-color: #A5C9E6 !important;
+}
+
+html[data-theme="day"] .ks-root .ks-card,
+html[data-theme="day"] .ks-root .ks-panel,
+html[data-theme="day"] .ks-root .ks-timeline,
+html[data-theme="day"] .ks-root .ks-lane-wave {
+  background: #FBFDFF !important;
+  border: 1px solid #B9D6EE !important;
+  box-shadow: 0 2px 6px rgba(30, 80, 130, .10) !important;
+  color: #1E3A56 !important;
+}
+
+html[data-theme="day"] .ks-root .ks-card:nth-child(4n+1) { background: #E6F1FC !important; }
+html[data-theme="day"] .ks-root .ks-card:nth-child(4n+2) { background: #FCEBF0 !important; }
+html[data-theme="day"] .ks-root .ks-card:nth-child(4n+3) { background: #E6F6EC !important; }
+html[data-theme="day"] .ks-root .ks-card:nth-child(4n+4) { background: #FDF3D9 !important; }
+
+html[data-theme="day"] .ks-root .ks-card *,
+html[data-theme="day"] .ks-root .ks-panel * {
+  color: #1E3A56 !important;
+  -webkit-text-fill-color: #1E3A56 !important;
+}
+
+html[data-theme="day"] .ks-root .ks-btn {
+  background: #F4F9FD !important;
+  border: 1px solid #A5C9E6 !important;
+  color: #1E3A56 !important;
+  -webkit-text-fill-color: #1E3A56 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="day"] .ks-root .ks-primary,
+html[data-theme="day"] .ks-root .ks-play {
+  background: #2B7BB9 !important;
+  border-color: #2B7BB9 !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+html[data-theme="day"] .ks-root .ks-side button {
+  color: #1E3A56 !important;
+  -webkit-text-fill-color: #1E3A56 !important;
+}
+
+html[data-theme="day"] .ks-root .ks-msg {
+  color: #1F5F99 !important;
+  -webkit-text-fill-color: #1F5F99 !important;
+}
+/* KHOEM-AI STUDIO - DAY MODE SIDEBAR FIX */
+html[data-theme="day"] .ks-root .ks-side {
+  background: #FBFDFF !important;
+  border-right: 1px solid #B9D6EE !important;
+}
+
+/* Logo: remove black box */
+html[data-theme="day"] .ks-root .ks-logo,
+html[data-theme="day"] .ks-root .ks-side img {
+  background: #FBFDFF !important;
+  border: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  border-radius: 12px;
+}
+
+/* Small icon buttons: light card style like the Chat menu */
+html[data-theme="day"] .ks-root .ks-side button {
+  background: linear-gradient(145deg, #FFFFFF, #EAF3FB) !important;
+  border: 1px solid #B9D6EE !important;
+  box-shadow: 0 2px 6px rgba(30, 80, 130, .10) !important;
+  color: #1E3A56 !important;
+  -webkit-text-fill-color: #1E3A56 !important;
+  border-radius: 12px !important;
+}
+
+html[data-theme="day"] .ks-root .ks-side button * {
+  color: #1E3A56 !important;
+  -webkit-text-fill-color: #1E3A56 !important;
+  text-shadow: none !important;
+}
+
+html[data-theme="day"] .ks-root .ks-side button:hover {
+  background: #D6E9F8 !important;
+  border-color: #8DBBE0 !important;
+}
+
+/* Selected button (Home): sky blue, not black */
+html[data-theme="day"] .ks-root .ks-side button[class*="active"],
+html[data-theme="day"] .ks-root .ks-side button[class*="on"],
+html[data-theme="day"] .ks-root .ks-side button[aria-current],
+html[data-theme="day"] .ks-root .ks-side button[aria-pressed="true"] {
+  background: #CFE6F8 !important;
+  border: 1px solid #2B7BB9 !important;
+  box-shadow: 0 2px 8px rgba(43, 123, 185, .25) !important;
+}
+
+html[data-theme="day"] .ks-root .ks-side button[class*="active"] *,
+html[data-theme="day"] .ks-root .ks-side button[class*="on"] *,
+html[data-theme="day"] .ks-root .ks-side button[aria-current] *,
+html[data-theme="day"] .ks-root .ks-side button[aria-pressed="true"] * {
+  color: #1F5F99 !important;
+  -webkit-text-fill-color: #1F5F99 !important;
+}
+/* KHOEM-AI STUDIO - SIDEBAR ICONS */
+.ks-side { overflow-y: auto; }
+.ks-side button span { display: flex; align-items: center; justify-content: center; }
+.ks-side button span svg { width: 24px; height: 24px; }
+.ks-side .ks-close { margin-top: 0 !important; }
+
+html[data-theme="day"] .ks-root .ks-side button span svg {
+  color: #2B7BB9 !important;
+  stroke: #2B7BB9 !important;
+}
+html[data-theme="day"] .ks-root .ks-side button.on span svg {
+  color: #1F5F99 !important;
+  stroke: #1F5F99 !important;
+}
+/* KHOEM-AI STUDIO - CARD ICONS */
+.ks-card-icon svg { width: 38px; height: 38px; }
+
+html[data-theme="day"] .ks-root .ks-card .ks-card-icon svg {
+  stroke: #2B7BB9 !important;
+  color: #2B7BB9 !important;
+}
+html[data-theme="day"] .ks-root .ks-card:nth-child(4n+2) .ks-card-icon svg { stroke: #C2416B !important; color: #C2416B !important; }
+html[data-theme="day"] .ks-root .ks-card:nth-child(4n+3) .ks-card-icon svg { stroke: #2E8B57 !important; color: #2E8B57 !important; }
+html[data-theme="day"] .ks-root .ks-card:nth-child(4n+4) .ks-card-icon svg { stroke: #B7791F !important; color: #B7791F !important; }
+/* KHOEM-AI - INLINE LINE ICONS */
+.ks-inline-icon { display: inline-flex; vertical-align: middle; margin-right: 2px; }
+.ks-inline-icon svg { width: 20px; height: 20px; }
+
+html[data-theme="day"] .ks-inline-icon svg {
+  color: #2B7BB9 !important;
+  stroke: #2B7BB9 !important;
+}
+

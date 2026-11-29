@@ -169,6 +169,20 @@ export const iqaiVideoOptions = async (): Promise<IqaiVideoOptions> => {
   return { effects: d.effects ?? [], sfxTypes: d.sfxTypes ?? [] };
 };
 
+// IQ-AI text-to-speech: returns WAV audio bytes.
+export const iqaiTts = async (text: string, lang: "km" | "en"): Promise<Blob> => {
+  const r = await fetch("/iqai/audio/tts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, lang }),
+  });
+  if (!r.ok) {
+    const body = await r.json().catch(() => null);
+    throw new ApiError(r.status, body?.error?.message ?? `TTS HTTP ${r.status}`);
+  }
+  return r.blob();
+};
+
 async function iqaiMp4(path: string, init: RequestInit): Promise<Blob> {
   const r = await fetch(`/iqai${path}`, init);
   if (!r.ok) {
@@ -210,3 +224,64 @@ export const iqaiMergeVideos = (ids: string[], o: { width?: number; height?: num
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ids, ...o }),
   });
+
+// Slideshow: stored image ids (+ captions, sound) -> mp4 (IQ-AI POST /videos/slideshow)
+export const iqaiSlideshow = (o: {
+  ids: string[];
+  captions?: string[];
+  secondsPerSlide?: number;
+  effect?: string;
+  width?: number;
+  height?: number;
+  sfx?: string | null;
+  audioId?: string;
+}) =>
+  iqaiMp4("/videos/slideshow", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...o, sfx: o.sfx || undefined }),
+  });
+
+// Story video: scenes (stored photo + caption, or a text card) -> mp4 (IQ-AI POST /videos/story)
+export const iqaiStory = (o: {
+  scenes: { imageId?: string; text?: string; seconds?: number }[];
+  width?: number;
+  height?: number;
+  effect?: string;
+  transition?: string;
+  bgColor?: string;
+  textColor?: string;
+  sfx?: string | null;
+}) =>
+  iqaiMp4("/videos/story", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...o, sfx: o.sfx || undefined }),
+  });
+
+// ---- IQ-AI background jobs (/iqai/jobs -> :8799/api/v1/jobs) ----
+// Long work (a story video) runs on the server; start a job, poll it, cancel it. The result is a media item.
+export type IqaiJob = {
+  id: string;
+  type: string;
+  status: "queued" | "running" | "done" | "failed" | "cancelled";
+  progress: number;
+  result?: { mediaId: string; size: number } | null;
+  error?: { code: string; message: string } | null;
+};
+export const iqaiStartJob = (type: string, params: Record<string, unknown>) =>
+  iqai<IqaiJob>("/jobs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ type, params }),
+  });
+export const iqaiJob = (id: string) => iqai<IqaiJob>(`/jobs/${encodeURIComponent(id)}`);
+export const iqaiCancelJob = (id: string) => iqai<IqaiJob>(`/jobs/${encodeURIComponent(id)}`, { method: "DELETE" });
+
+// ---- IQ-AI voices (/iqai/audio/voices -> :8799/api/v1/audio/voices) ----
+// Used to choose who reads a story scene aloud (needs the speech engine on the server: IQAI_TTS=edge).
+export type IqaiVoice = { id: string; label: string };
+export const iqaiVoices = async (): Promise<IqaiVoice[]> => {
+  const d = await iqai<{ presets: IqaiVoice[] }>("/audio/voices");
+  return Array.isArray(d.presets) ? d.presets.map((v) => ({ id: v.id, label: v.label })) : [];
+};
