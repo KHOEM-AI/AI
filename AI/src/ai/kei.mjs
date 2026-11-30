@@ -5,6 +5,7 @@ import { join, relative } from "node:path";
 
 const HOME = homedir();
 const KEI_ROOT = process.env.KEI_ROOT || join(HOME, "KEI");
+const SEC_ROOT = process.env.CIDC_ROOT || join(HOME, "CIDC"); // security/ lives in CIDC now
 
 // Any HTTP reply (even 404) = up; no reply/timeout = down.
 async function ping(url) {
@@ -29,8 +30,8 @@ const TARGETS = {
 const READY = {
   "khoem-now": () => existsSync(join(HOME, "khoem-now", "package.json")),
   "KEI": () =>
-    existsSync(join(KEI_ROOT, "security", "file-integrity", "integrity.mjs")) &&
-    existsSync(join(KEI_ROOT, "security", ".baseline.json")),
+    existsSync(join(SEC_ROOT, "security", "file-integrity", "integrity.mjs")) &&
+    existsSync(join(SEC_ROOT, "security", ".baselines", "KEI.json")),
 };
 
 export const keiRouter = express.Router();
@@ -77,7 +78,7 @@ keiRouter.post("/eit", async (req, res) => {
 });
 
 // ---- Protection coverage (read-only): roots.json + .baselines/*.json vs files on disk ----
-const SEC = join(KEI_ROOT, "security");
+const SEC = join(SEC_ROOT, "security");
 const SKIP_DIRS = new Set(["node_modules", ".git", ".expo", "dist"]);
 const CANDIDATES = [{ name: "CAI", path: "~/CAI" }, { name: "khoem-now", path: "~/khoem-now" }];
 const expand = (p) => p.replace(/^~/, HOME);
