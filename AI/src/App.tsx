@@ -13,6 +13,7 @@ import ManagementCenter from "./components/ManagementCenter";
 import SafetyCenter from "./components/SafetyCenter";
 import ToolRegistryCenter from "./components/ToolRegistryCenter";
 import LearningCenter from "./components/LearningCenter";
+import EnglishCenter from "./components/EnglishCenter";
 import ApiCenter from "./components/ApiCenter";
 import KeiCenter from "./components/KeiCenter";
 import DataCenter from "./components/DataCenter";
@@ -98,6 +99,7 @@ function AppInner() {
   const [showKei, setShowKei] = useState(false);
   const [showToolRegistry, setShowToolRegistry] = useState(false);
   const [showLearningCenter, setShowLearningCenter] = useState(false);
+  const [showEnglish, setShowEnglish] = useState(false);
   const [showVault, setShowVault] = useState(false);
   const [showApiCenter, setShowApiCenter] = useState(false);
   const [showDataCenter, setShowDataCenter] = useState(false);
@@ -274,6 +276,7 @@ function AppInner() {
 
                 <div className="app__sidebar-section">{"⚙ ផ្សេងៗ"}</div>
                 <button className="app__sidebar-item" onClick={() => { setShowVault(true); setShowMenu(false); }}><MenuIcon name="vault" />Data Storage</button>
+                <button className="app__sidebar-item" onClick={() => { setShowEnglish(true); setShowMenu(false); }}><MenuIcon name="learn" />English Learning</button>
                 <button className="app__sidebar-item" onClick={() => { setShowLearningCenter(true); setShowMenu(false); }}>
                   <MenuIcon name="learn" />{k("ai.menu.learningCenter") || "Learning Center"}
                 </button>
@@ -393,6 +396,7 @@ function AppInner() {
         {showToolRegistry && <ErrorBoundary onClose={() => setShowToolRegistry(false)}><ToolRegistryCenter onClose={() => setShowToolRegistry(false)} /></ErrorBoundary>}
         {showVault && <VaultPanel onClose={() => setShowVault(false)} />}
         {showLearningCenter && <ErrorBoundary onClose={() => setShowLearningCenter(false)}><LearningCenter onClose={() => setShowLearningCenter(false)} /></ErrorBoundary>}
+        {showEnglish && <ErrorBoundary onClose={() => setShowEnglish(false)}><EnglishCenter onClose={() => setShowEnglish(false)} /></ErrorBoundary>}
         {showApiCenter && <ErrorBoundary onClose={() => setShowApiCenter(false)}><ApiCenter onClose={() => setShowApiCenter(false)} /></ErrorBoundary>}
         {showDataCenter && <ErrorBoundary onClose={() => setShowDataCenter(false)}><DataCenter onClose={() => setShowDataCenter(false)} /></ErrorBoundary>}
         {showThreeDStudio && <ErrorBoundary onClose={() => setShowThreeDStudio(false)}><ThreeDStudio onClose={() => setShowThreeDStudio(false)} /></ErrorBoundary>}
