@@ -257,6 +257,7 @@ function AppInner() {
                   <MenuIcon name="tools" />{k("ai.menu.toolRegistry") || "Tool Registry"}
                 </button>
                 <button className="app__sidebar-item" onClick={() => { setShowApiCenter(true); setShowMenu(false); }}><MenuIcon name="api" />API Center</button>
+                <button className="app__sidebar-item" onClick={() => { window.open(`http://${window.location.hostname}:5179/`, "_blank"); setShowMenu(false); }}><MenuIcon name="api" />KI Dashboard</button>
                 <button className="app__sidebar-item" onClick={() => { setShowDataCenter(true); setShowMenu(false); }}><MenuIcon name="data" />Data Center</button>
                 <button className="app__sidebar-item" onClick={() => { setShowKsv(true); setShowMenu(false); }}><MenuIcon name="device" />KSV · General Device Control</button>
 
