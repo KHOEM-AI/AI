@@ -54,6 +54,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5175,
+    strictPort: true,
     proxy: {
       "/l10n": {
         target: "http://127.0.0.1:8790",
