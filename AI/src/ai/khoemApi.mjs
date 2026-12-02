@@ -1,9 +1,9 @@
 const KHOEM_API_URL = process.env.KHOEM_API_URL ?? "http://127.0.0.1:8790";
 
-async function request(path, options = {}) {
+async function request(path, options = {}, timeoutMs = 3000) {
   const response = await fetch(`${KHOEM_API_URL}${path}`, {
     ...options,
-    signal: AbortSignal.timeout(3000),
+    signal: AbortSignal.timeout(timeoutMs),
     headers: {
       Accept: "application/json",
       ...(options.body ? { "Content-Type": "application/json" } : {}),
@@ -40,7 +40,7 @@ export async function getKhoemLocales() {
 }
 
 export async function getKhoemCoverage() {
-  return request("/api/coverage");
+  return request("/api/coverage", {}, 20000);
 }
 
 export async function khoemTranslate(locale, key, params) {
