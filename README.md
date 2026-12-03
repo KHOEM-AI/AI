@@ -361,3 +361,6 @@ Test ដែលរត់ sandbox ពិតចំណាយពេលយូរ ដ�
 - បង្កើត API ផ្ទាល់ខ្លួន ការពារដោយ key
 - លុបកូដដែលហៅ API របស់អ្នកដទៃ
 - ប្តូរសំឡេងខួរទៅជាភាសាគួរសមនិងគោរព
+
+## ផែនទីម៉ូឌុល (Module map)
+ម៉ូឌុលទាំងអស់របស់ KHOEM-AI (KI, AI, IQ-AI, KSV, KEI, CAI ...) សូមមើល [AI/docs/MODULES.md](AI/docs/MODULES.md)។
