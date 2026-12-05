@@ -1,3 +1,35 @@
+// KI-GATEWAY-WRAP: read-only KHOEM_AI routes go through KI /gw/lang first, then fall back to direct :8790
+import { readFileSync as __kiRead } from "node:fs";
+const __KI_GW = process.env.KI_GW_LANG_URL ?? "http://127.0.0.1:5001/gw/lang";
+const __KI_PATHS = new Set(["/health", "/api/languages", "/api/locales", "/api/coverage"]);
+let __kiTok;
+function __kiToken() {
+  if (__kiTok !== undefined) return __kiTok;
+  try {
+    const m = __kiRead(`${process.env.HOME}/KI/.env`, "utf8").match(/^KI_API_TOKEN=(.*)$/m);
+    __kiTok = m ? m[1].trim().replace(/^["']|["']$/g, "") : "";
+  } catch { __kiTok = ""; }
+  return __kiTok;
+}
+async function fetch(url, opts = {}) {
+  const u = String(url);
+  const base = process.env.KHOEM_API_URL ?? "http://127.0.0.1:8790";
+  const sub = u.startsWith(base) ? u.slice(base.length).split("?")[0] : null;
+  const isGet = !opts.method || String(opts.method).toUpperCase() === "GET";
+  const tok = __kiToken();
+  if (sub !== null && isGet && __KI_PATHS.has(sub) && tok) {
+    try {
+      const r = await globalThis.fetch(__KI_GW + u.slice(base.length), {
+        ...opts,
+        headers: { ...(opts.headers ?? {}), "x-ki-token": tok },
+        signal: opts.signal ?? AbortSignal.timeout(5000)
+      });
+      if (r.ok) return r;
+    } catch { /* fall back to direct */ }
+  }
+  return globalThis.fetch(url, opts);
+}
+
 const KHOEM_API_URL = process.env.KHOEM_API_URL ?? "http://127.0.0.1:8790";
 
 async function request(path, options = {}, timeoutMs = 3000) {
