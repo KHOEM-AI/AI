@@ -1,4 +1,21 @@
 import { Readable } from "node:stream";
+import { readFileSync } from "node:fs";
+import { homedir } from "node:os";
+
+// KI-GATEWAY-WRAP: some read-only GET routes go through KI /gw/iqai first, then fall back to direct :8799
+const KI_GW = process.env.KI_GW_IQAI_URL || "http://127.0.0.1:5001/gw/iqai";
+const KI_GET = (raw) =>
+  raw === "health" || raw === "media" || raw.startsWith("media/") ||
+  raw.startsWith("audio/") || raw.startsWith("videos/");
+let kiTok;
+function kiToken() {
+  if (kiTok !== undefined) return kiTok;
+  try {
+    const m = readFileSync(`${homedir()}/KI/.env`, "utf8").match(/^KI_API_TOKEN=(.*)$/m);
+    kiTok = m ? m[1].trim().replace(/^["']|["']$/g, "") : "";
+  } catch { kiTok = ""; }
+  return kiTok;
+}
 
 const ALLOWED_ROOTS = new Set([
   "health",
@@ -159,7 +176,24 @@ export function createIqaiProxy({
         }
       }
 
-      const upstream = await fetch(target, options);
+      let upstream = null;
+      const kt = kiToken();
+      if (req.method === "GET" && kt && KI_GET(rawPath)) {
+        try {
+          const kh = new Headers();
+          for (const name of REQUEST_HEADERS) {
+            const v = req.headers[name];
+            if (v !== undefined) kh.set(name, v);
+          }
+          kh.set("x-ki-token", kt);
+          const viaKi = await fetch(`${KI_GW}/${rawPath}${incoming.search}`, {
+            method: "GET", headers: kh, signal: controller.signal,
+          });
+          if (viaKi.status < 400) upstream = viaKi;
+          else if (viaKi.body) await viaKi.body.cancel().catch(() => {});
+        } catch { /* fall back to direct */ }
+      }
+      if (!upstream) upstream = await fetch(target, options);
 
       const outgoingHeaders = {};
 
