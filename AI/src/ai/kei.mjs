@@ -65,12 +65,29 @@ keiRouter.post("/eit", async (req, res) => {
     return res.status(400).json({ error: "INVALID_REQUEST" });
   }
   try {
-    const r = await fetch("http://127.0.0.1:3100/v1/call", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ fn, args }),
-      signal: AbortSignal.timeout(5000),
-    });
+    // KI-GATEWAY-WRAP: call EI-T through KI /gw/ei-t first, then fall back to direct :3100
+    const payload = JSON.stringify({ fn, args });
+    let r = null;
+    try {
+      const tok = (readFileSync(join(HOME, "KI", ".env"), "utf8").match(/^KI_API_TOKEN=(.*)$/m) || [])[1]?.trim().replace(/^["']|["']$/g, "");
+      if (tok) {
+        const viaKi = await fetch("http://127.0.0.1:5001/gw/ei-t/v1/call", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-ki-token": tok },
+          body: payload,
+          signal: AbortSignal.timeout(5000),
+        });
+        if (viaKi.ok) r = viaKi;
+      }
+    } catch { /* fall back to direct */ }
+    if (!r) {
+      r = await fetch("http://127.0.0.1:3100/v1/call", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+        signal: AbortSignal.timeout(5000),
+      });
+    }
     res.status(r.status).json(await r.json());
   } catch {
     res.status(503).json({ error: "EI_T_OFFLINE" });
