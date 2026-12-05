@@ -6,7 +6,8 @@ import { homedir } from "node:os";
 const KI_GW = process.env.KI_GW_IQAI_URL || "http://127.0.0.1:5001/gw/iqai";
 const KI_GET = (raw) =>
   raw === "health" || raw === "media" || raw.startsWith("media/") ||
-  raw.startsWith("audio/") || raw.startsWith("videos/");
+  raw.startsWith("audio/") || raw.startsWith("videos/") ||
+  raw === "jobs" || raw.startsWith("jobs/") || raw === "sounds" || raw.startsWith("sounds/");
 let kiTok;
 function kiToken() {
   if (kiTok !== undefined) return kiTok;
@@ -128,7 +129,9 @@ export function createIqaiProxy({
 
     const isHealthCheck = rawPath === "health";
 
-    if (!isHealthCheck && !token) {
+    const viaKiPossible = req.method === "GET" && KI_GET(rawPath) && !!kiToken();
+
+    if (!isHealthCheck && !token && !viaKiPossible) {
       res.status(503).json({ error: "iqai_not_configured" });
       return;
     }
@@ -193,7 +196,13 @@ export function createIqaiProxy({
           else if (viaKi.body) await viaKi.body.cancel().catch(() => {});
         } catch { /* fall back to direct */ }
       }
-      if (!upstream) upstream = await fetch(target, options);
+      if (!upstream) {
+        if (!isHealthCheck && !token) {
+          res.status(503).json({ error: "iqai_not_configured" });
+          return;
+        }
+        upstream = await fetch(target, options);
+      }
 
       const outgoingHeaders = {};
 
