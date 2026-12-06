@@ -2,12 +2,11 @@ import { Readable } from "node:stream";
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 
-// KI-GATEWAY-WRAP: some read-only GET routes go through KI /gw/iqai first, then fall back to direct :8799
+// Every IQ-AI request goes through the KI gateway (/gw/iqai). This proxy never talks to
+// IQ-AI (:8799) directly and never holds the IQ-AI token: KI adds it on its side.
+// KI decides which routes are allowed (default deny), so a 403 from KI is final.
 const KI_GW = process.env.KI_GW_IQAI_URL || "http://127.0.0.1:5001/gw/iqai";
-const KI_GET = (raw) =>
-  raw === "health" || raw === "media" || raw.startsWith("media/") ||
-  raw.startsWith("audio/") || raw.startsWith("videos/") ||
-  raw === "jobs" || raw.startsWith("jobs/") || raw === "sounds" || raw.startsWith("sounds/");
+
 let kiTok;
 function kiToken() {
   if (kiTok !== undefined) return kiTok;
@@ -26,6 +25,8 @@ const ALLOWED_ROOTS = new Set([
   "images",
   "videos",
   "jobs",
+  "emotion",
+  "capabilities",
 ]);
 
 const REQUEST_HEADERS = [
@@ -49,29 +50,10 @@ const RESPONSE_HEADERS = [
   "cache-control",
   "etag",
   "last-modified",
+  "x-applied",
 ];
 
-export function createIqaiProxy({
-  baseUrl = process.env.IQAI_BASE_URL || "http://127.0.0.1:8799",
-  token = process.env.IQAI_TOKEN || "",
-  isOwnUi = () => false,
-} = {}) {
-  let upstreamBase;
-
-  try {
-    upstreamBase = new URL(baseUrl);
-
-    if (
-      !["http:", "https:"].includes(upstreamBase.protocol) ||
-      upstreamBase.username ||
-      upstreamBase.password
-    ) {
-      throw new Error("Invalid IQAI_BASE_URL");
-    }
-  } catch {
-    throw new Error("IQAI_BASE_URL is invalid");
-  }
-
+export function createIqaiProxy({ isOwnUi = () => false } = {}) {
   return async function iqaiProxy(req, res) {
     if (!isOwnUi(req)) {
       res.status(403).json({ error: "forbidden" });
@@ -127,19 +109,13 @@ export function createIqaiProxy({
       return;
     }
 
-    const isHealthCheck = rawPath === "health";
-
-    const viaKiPossible = req.method === "GET" && KI_GET(rawPath) && !!kiToken();
-
-    if (!isHealthCheck && !token && !viaKiPossible) {
-      res.status(503).json({ error: "iqai_not_configured" });
+    const kt = kiToken();
+    if (!kt) {
+      res.status(503).json({ error: "ki_not_configured" });
       return;
     }
 
-    const target = new URL(
-      `/api/v1/${rawPath}${incoming.search}`,
-      upstreamBase
-    );
+    const target = `${KI_GW}/${rawPath}${incoming.search}`;
 
     const headers = new Headers();
 
@@ -148,9 +124,7 @@ export function createIqaiProxy({
       if (value !== undefined) headers.set(name, value);
     }
 
-    if (!isHealthCheck && token) {
-      headers.set("authorization", `Bearer ${token}`);
-    }
+    headers.set("x-ki-token", kt);
 
     const controller = new AbortController();
 
@@ -167,7 +141,7 @@ export function createIqaiProxy({
         signal: controller.signal,
       };
 
-      if (!["GET"].includes(req.method)) {
+      if (req.method !== "GET") {
         if (req.body !== undefined) {
           const body = Buffer.from(JSON.stringify(req.body));
           options.body = body;
@@ -179,43 +153,14 @@ export function createIqaiProxy({
         }
       }
 
-      let upstream = null;
-      const kt = kiToken();
-      if (req.method === "GET" && kt && KI_GET(rawPath)) {
-        try {
-          const kh = new Headers();
-          for (const name of REQUEST_HEADERS) {
-            const v = req.headers[name];
-            if (v !== undefined) kh.set(name, v);
-          }
-          kh.set("x-ki-token", kt);
-          const viaKi = await fetch(`${KI_GW}/${rawPath}${incoming.search}`, {
-            method: "GET", headers: kh, signal: controller.signal,
-          });
-          if (viaKi.status < 400) upstream = viaKi;
-          else if (viaKi.body) await viaKi.body.cancel().catch(() => {});
-        } catch { /* fall back to direct */ }
-      }
-      if (!upstream) {
-        if (!isHealthCheck && !token) {
-          res.status(503).json({ error: "iqai_not_configured" });
-          return;
-        }
-        upstream = await fetch(target, options);
-      }
-
-      const outgoingHeaders = {};
+      const upstream = await fetch(target, options);
 
       for (const name of RESPONSE_HEADERS) {
         const value = upstream.headers.get(name);
-        if (value !== null) outgoingHeaders[name] = value;
+        if (value !== null) res.set(name, value);
       }
 
       res.status(upstream.status);
-
-      for (const [name, value] of Object.entries(outgoingHeaders)) {
-        res.set(name, value);
-      }
 
       if (!upstream.body) {
         res.end();
@@ -232,7 +177,7 @@ export function createIqaiProxy({
 
       if (!res.headersSent) {
         res.status(502).json({
-          error: "iqai_upstream_unavailable",
+          error: "ki_gateway_unavailable",
         });
       } else {
         res.destroy();
