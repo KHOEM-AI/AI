@@ -50,6 +50,18 @@ function iqaiToken(): string {
   }
 }
 
+// Tokens are added only to a request that comes from this page itself (same origin).
+// A request from another web page gets no token, so the service answers 401.
+const OWN_ORIGINS = ["http://localhost:5175", "http://127.0.0.1:5175"];
+const ownOrigin = (req: any) => {
+  const site = req.headers["sec-fetch-site"]; // browsers always send it; curl on this phone does not
+  const origin = req.headers.origin;
+  return (site === undefined || site === "same-origin" || site === "none") &&
+    (origin === undefined || OWN_ORIGINS.includes(String(origin)));
+};
+const withToken = (name: string, value: () => string) => (px: any) =>
+  px.on("proxyReq", (pr: any, req: any) => { const v = value(); if (v && ownOrigin(req)) pr.setHeader(name, v); });
+
 export default defineConfig({
   plugins: [react()],
   server: {
@@ -67,7 +79,7 @@ export default defineConfig({
         target: "http://127.0.0.1:5001",
         changeOrigin: true,
         rewrite: (p) => p.replace(/^\/iqai/, "/gw/iqai"),
-        headers: { "x-ki-token": kiToken() },
+        configure: withToken("x-ki-token", kiToken),
       },
 
       // Central Intelligence Data Core
@@ -82,9 +94,7 @@ export default defineConfig({
         target: "http://127.0.0.1:4000",
         changeOrigin: true,
         rewrite: (p) => p.replace(/^\/ksv-api/, "/api/ksv"),
-        headers: {
-          "x-gateway-token": gatewayToken(),
-        },
+        configure: withToken("x-gateway-token", gatewayToken),
       },
 
       // KI central API (own service, port 5001); the token is added here
@@ -92,7 +102,7 @@ export default defineConfig({
         target: "http://127.0.0.1:5001",
         changeOrigin: true,
         rewrite: (p) => p.replace(/^\/ki/, ""),
-        headers: { "x-ki-token": kiToken() },
+        configure: withToken("x-ki-token", kiToken),
       },
 
       // AI Backend
