@@ -40,8 +40,19 @@ const ownOrigin = (req: any) => {
   return (site === undefined || site === "same-origin" || site === "none") &&
     (origin === undefined || OWN_ORIGINS.includes(String(origin)));
 };
+const goodHeader = (v: string) => v.split("").every((c) => c.charCodeAt(0) > 32 && c.charCodeAt(0) < 127);
+const warnedTok = new Set<string>();
 const withToken = (name: string, value: () => string) => (px: any) =>
-  px.on("proxyReq", (pr: any, req: any) => { const v = value(); if (v && ownOrigin(req)) pr.setHeader(name, v); });
+  px.on("proxyReq", (pr: any, req: any) => {
+    try {
+      const v = value();
+      if (v && !goodHeader(v)) {
+        if (!warnedTok.has(name)) { warnedTok.add(name); console.warn("[proxy] " + name + ": token has invalid characters, header skipped"); }
+        return;
+      }
+      if (v && ownOrigin(req)) pr.setHeader(name, v);
+    } catch { /* a bad token must never crash the dev server */ }
+  });
 
 export default defineConfig({
   plugins: [react()],
