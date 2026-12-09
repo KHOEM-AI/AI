@@ -51,3 +51,7 @@
 /AI/src/ai/policyRegistry.mjs                 @KHOEM-AI
 /AI/src/ai/persist.mjs                        @KHOEM-AI
 /AI/src/ai/registerAll.mjs                    @KHOEM-AI
+
+# Protect the protection itself, and the API entrypoint (x-api-key)
+/.github/         @KHOEM-AI
+/AI/server.mjs    @KHOEM-AI
