@@ -39,3 +39,4 @@ data_clean/clean/*.jsonl
 data_clean/backup_original/
 src/ai/*.bak-*
 scripts/*.bak-*
+state.json
