@@ -55,3 +55,7 @@
 # Protect the protection itself, and the API entrypoint (x-api-key)
 /.github/         @KHOEM-AI
 /AI/server.mjs    @KHOEM-AI
+
+# Whole AI module folder (covers new files and __tests__) and config
+/AI/src/ai/       @KHOEM-AI
+/AI/src/config/   @KHOEM-AI
