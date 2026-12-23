@@ -40,3 +40,6 @@ data_clean/backup_original/
 src/ai/*.bak-*
 scripts/*.bak-*
 state.json
+
+.env.telegram
+.env.owner
