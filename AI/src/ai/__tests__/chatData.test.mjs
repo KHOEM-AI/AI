@@ -114,6 +114,10 @@ describe("chatData.findChatReply — part of a key / question wrapper", () => {
     expect(await findChatReply("riverside")).toBeNull();
   });
 
+  it("ignores the locative word នៅ inside a question", async () => {
+    expect(await findChatReply("តើមានសួនសាធារណៈនៅភ្នំពេញទេ")).toBe("សួនសាធារណៈ");
+  });
+
   it("normal rules still win over the fragment pass", async () => {
     expect(await findChatReply("អាកាសធាតុ")).toBe("ពិនិត្យកម្មវិធីអាកាសធាតុ");
     expect(await findChatReply("hello")).toBe("Hi!");
