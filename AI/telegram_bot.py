@@ -21,6 +21,19 @@ def ask_ai(text, chat_id):
     with urllib.request.urlopen(req, timeout=60) as res:
         return json.load(res)["reply"]
 
+HELP = (
+    "សួស្ដី! ខ្ញុំជាបូត KHOEM-AI។\n"
+    "សួរខ្ញុំជាភាសាខ្មែរបានអំពីភ្នំពេញ៖ កន្លែងដើរលេង ផ្សារ ម្ហូប កាហ្វេ សណ្ឋាគារ ផ្ទះជួល "
+    "មន្ទីរពេទ្យ សាលារៀន ការធ្វើដំណើរ ធនាគារ ស៊ីមកាត Wi-Fi និងសេវាជួសជុល។\n"
+    "សរសេរខ្លីៗក៏បាន ឧទាហរណ៍៖ «មាត់ទន្លេ» ឬ «សួនច្បារ»។"
+)
+
+def command_reply(text):
+    """Answer /start and /help here (also /start@BotName); anything else goes to the AI."""
+    words = text.strip().split()
+    cmd = words[0].split("@")[0].lower() if words else ""
+    return HELP if cmd in ("/start", "/help") else None
+
 def is_owner(chat_id):
     f = env_file.with_name(".env.owner")
     if not f.exists():
@@ -38,11 +51,13 @@ def main():
                 msg = u.get("message", {})
                 if "text" not in msg or not is_owner(msg["chat"]["id"]):
                     continue
-                try:
-                    reply = ask_ai(msg["text"], msg["chat"]["id"])
-                except Exception as e:
-                    print("AI error:", e)
-                    reply = "AI មិនទាន់ឆ្លើយបានទេ។"
+                reply = command_reply(msg["text"])
+                if reply is None:
+                    try:
+                        reply = ask_ai(msg["text"], msg["chat"]["id"])
+                    except Exception as e:
+                        print("AI error:", e)
+                        reply = "AI មិនទាន់ឆ្លើយបានទេ។"
                 post(API + "sendMessage",
                      {"chat_id": msg["chat"]["id"], "text": str(reply)[:4000]})
         except Exception as e:
