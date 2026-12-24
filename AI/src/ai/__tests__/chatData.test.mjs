@@ -15,6 +15,8 @@ const RULES = [
   { keys: ["=បាទ"], km: ["ចាស!"], en: ["Yes!"] },
   { keys: ["hello", "=hi"], km: ["សួស្ដី"], en: ["Hi!"] },
   { keys: ["អាកាសធាតុ"], km: ["ពិនិត្យកម្មវិធីអាកាសធាតុ"], en: ["Check a weather app"] },
+  { keys: ["សួនមាត់ទន្លេភ្នំពេញ", "Phnom Penh riverside park"], km: ["សួនមាត់ទន្លេ"], en: ["Riverside park"] },
+  { keys: ["សួនសាធារណៈភ្នំពេញ"], km: ["សួនសាធារណៈ"], en: ["Public parks"] },
 ];
 
 beforeAll(async () => {
@@ -89,6 +91,31 @@ describe("chatData.findChatReply — {pro} handling", () => {
   it("never leaks a literal {pro} and strips it from English", async () => {
     vi.spyOn(Math, "random").mockReturnValue(0.1);
     expect(await findChatReply("ខ្ញុំហត់")).not.toContain("{pro}");
+    expect(await findChatReply("hello")).toBe("Hi!");
+  });
+});
+
+describe("chatData.findChatReply — part of a key / question wrapper", () => {
+  it("answers a fragment that sits inside one key", async () => {
+    expect(await findChatReply("មាត់ទន្លេ")).toBe("សួនមាត់ទន្លេ");
+  });
+
+  it("strips the question wrapper (តើមាន...ទេ)", async () => {
+    expect(await findChatReply("តើមាន មាត់ទន្លេ ទេ")).toBe("សួនមាត់ទន្លេ");
+  });
+
+  it("does not answer a fragment that is too short", async () => {
+    expect(await findChatReply("សួន")).toBeNull();
+    expect(await findChatReply("ទន្លេ")).toBeNull();
+  });
+
+  it("does not answer a negated question or ASCII fragment", async () => {
+    expect(await findChatReply("មិនមានមាត់ទន្លេ")).toBeNull();
+    expect(await findChatReply("riverside")).toBeNull();
+  });
+
+  it("normal rules still win over the fragment pass", async () => {
+    expect(await findChatReply("អាកាសធាតុ")).toBe("ពិនិត្យកម្មវិធីអាកាសធាតុ");
     expect(await findChatReply("hello")).toBe("Hi!");
   });
 });
