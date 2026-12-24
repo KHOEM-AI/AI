@@ -73,6 +73,42 @@ const CMP_PATTERNS = [
 const HOW_KM = /^(?:តើ)?(.+?)(?:តំណើរការ|ធ្វើការ)(?:យ៉ាង)?(?:តូចម្តេច|ម៉េច|ណា)$/;
 const HOW_EN = /^how(?:does|do)?(.+?)work(?:s)?$/i;
 
+// ===== Short topic matching =====
+// The forward rule above needs the question to contain a whole key. People often type only a
+// part of a key ("មាត់ទន្លេ" for "សួនមាត់ទន្លេភ្នំពេញ") or wrap it as a question ("តើមាន...ទេ").
+// This second pass strips the question wrapper and accepts a query that sits inside a key.
+// It runs only after every normal rule failed, needs a fragment of at least MIN_FRAG characters,
+// ignores negated or ASCII input and picks the closest (shortest) key, so it cannot hijack a
+// sentence that the normal rules or KHOEM_AI would answer better.
+const MIN_FRAG = 6;
+const Q_START = /^(?:តើ|សូម|ជួយប្រាប់|ប្រាប់)+/;
+const Q_END = /(?:ដែរទេ|ដែរអត់|ទេ|អត់|ដែរ|ទៅ|ណា)+$/;
+const Q_MID = /^(?:មាន|ឃើញ|ស្គាល់)/;
+const len = (s) => [...s].length;
+
+export function topicCore(q) {
+  return q.replace(Q_START, "").replace(Q_END, "").replace(Q_MID, "");
+}
+
+function findByFragment(q, rules) {
+  const c = topicCore(q);
+  if (len(c) < MIN_FRAG || isAscii(c)) return null;
+  if (NEGATION.some((w) => c.includes(w))) return null;
+  let best = null;
+  let gap = Infinity;
+  for (const r of rules) {
+    if (!Array.isArray(r.keys)) continue;
+    for (const k of r.keys) {
+      if (typeof k !== "string" || k.startsWith("=")) continue;
+      const nk = norm(k);
+      if (isAscii(nk) || !nk.includes(c)) continue;
+      const g = len(nk) - len(c);
+      if (g < gap) { gap = g; best = r; }
+    }
+  }
+  return best;
+}
+
 function extractComparison(input) {
   const q = norm(input);
   for (const re of CMP_PATTERNS) {
@@ -125,5 +161,8 @@ export async function findChatReply(input) {
 
   // 3. Regular key matching
   const hit = rules.find((r) => Array.isArray(r.keys) && r.keys.some((k) => matches(q, k)));
-  return answerFrom(hit, lang);
+  if (hit) return answerFrom(hit, lang);
+
+  // 4. Part of a key, or a key wrapped as a question
+  return answerFrom(findByFragment(q, rules), lang);
 }
