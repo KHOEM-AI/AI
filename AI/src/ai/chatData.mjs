@@ -90,10 +90,17 @@ export function topicCore(q) {
   return q.replace(Q_START, "").replace(Q_END, "").replace(Q_MID, "");
 }
 
+// "នៅ" (in/at) is a locative filler: "សួនច្បារនៅភ្នំពេញ" means the key "សួនច្បារភ្នំពេញ".
+const dropLocative = (c) => c.replace(/នៅ/g, "");
+
 function findByFragment(q, rules) {
-  const c = topicCore(q);
+  const core = topicCore(q);
+  if (NEGATION.some((w) => core.includes(w))) return null;
+  return fragmentHit(core, rules) || (core.includes("នៅ") ? fragmentHit(dropLocative(core), rules) : null);
+}
+
+function fragmentHit(c, rules) {
   if (len(c) < MIN_FRAG || isAscii(c)) return null;
-  if (NEGATION.some((w) => c.includes(w))) return null;
   let best = null;
   let gap = Infinity;
   for (const r of rules) {
