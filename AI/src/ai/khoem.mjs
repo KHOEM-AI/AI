@@ -13,7 +13,8 @@ import { proposePatch, getProposal, applyPatch, listProposals } from "./patch.mj
 import { approveRequest, rejectRequest } from "./approvals.mjs";
 import { detectLanguage, RE, SAY } from "./languageRegistry.mjs";
 import { searchAllKnowledge } from "./knowledge.mjs";
-import { searchKhoemKnowledge, searchKhoemKhmer } from "./khoemApi.mjs";
+import { searchKhoemKnowledge, searchKhoemKhmer, searchKhoemDictionary } from "./khoemApi.mjs";
+import { translateReply } from "./translateAsk.mjs";
 import { findChatReply } from "./chatData.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -170,6 +171,10 @@ export async function khoemReply(conversation, honorific = "បង", onStage = n
     if (!languages.length) return "KHOEM_AI (8790) មិនឆ្លើយ — បើក ai សិន";
     return `KHOEM_AI: ${languages.length} ភាសា\n` + languages.map((x) => `${x.languageId} ${x.nativeName} (${x.status})`).join("\n");
   }
+
+  // Translation questions use the KHOEM_AI dictionary.
+  const translated = await translateReply(last, searchKhoemDictionary);
+  if (translated !== null) return translated;
 
   // Rem: persistent memory (/remember, /memories, /unremember) and her name.
   const remAnswer = remReply(last);

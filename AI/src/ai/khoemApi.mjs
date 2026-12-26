@@ -92,3 +92,9 @@ export async function searchKhoemKhmer(query) {
   const data = await request(`/api/khmer?q=${encodeURIComponent(q)}&exact=1`);
   return data?.found === true && typeof data.answer === "string" && data.answer.trim() ? data.answer : null;
 }
+
+export async function searchKhoemDictionary(query, from, to) {
+  const q = String(query ?? "").trim();
+  if (!q || q.length > 200) return null;
+  return request(`/api/dictionary?q=${encodeURIComponent(q)}&from=${from}&to=${to}`);
+}
