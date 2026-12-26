@@ -1,5 +1,5 @@
-// node --test test/cai-knowledge.test.mjs · the AI answers about the CAI app, but only when the question names it
-import test from "node:test";
+// npx vitest run src/ai/cai-knowledge.test.mjs · the AI answers about the CAI app, but only when the question names it
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { searchAllKnowledge, searchCaiApp, CAI_APP_DB } from "./knowledge.mjs";
 const has = (q, ...words) => { const r = searchAllKnowledge(q); assert.ok(r, q + " → no answer"); for (const w of words) assert.ok(r.includes(w), q + " is missing «" + w + "»"); return r; };
