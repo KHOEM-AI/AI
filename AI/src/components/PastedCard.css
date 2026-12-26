@@ -1,0 +1,23 @@
+.pasted { position: relative; min-width: 0; }
+.pasted__card {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 8px;
+  width: 140px; min-height: 96px; padding: 10px;
+  color: inherit; font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+  background: var(--surface-2); border: 1px solid var(--border-light); border-radius: 14px;
+}
+.pasted__tag { padding: 0 8px; font-size: 12px; font-weight: 700; border: 1px solid var(--border-light); border-radius: 7px; }
+.pasted__preview { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; opacity: .7; font-size: 12px; }
+.pasted__name { font-weight: 700; }
+.pasted__remove {
+  position: absolute; top: 4px; left: 108px; width: 28px; height: 28px; cursor: pointer;
+  color: inherit; background: var(--surface-3); border: 1px solid var(--border-light); border-radius: 50%;
+}
+.pasted__full {
+  margin-top: 8px; max-height: 40vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+  font-size: 14px; text-align: left;
+}
+.pasted--open { flex-basis: 100%; }
+.composer__pastes { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 9px; max-height: 50vh; overflow: auto; }
+.composer__notice { flex-basis: 100%; font-size: 13px; color: #ff8a8a; }
+.app__composer--pastes { flex-wrap: wrap; }
+.app__composer--pastes .composer__input { min-width: 40%; }

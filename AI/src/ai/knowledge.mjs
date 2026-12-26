@@ -122,6 +122,45 @@ export function searchGeography(query) {
   return match ? match.info : null;
 }
 
+// ===== CAI app (KHOEM-AI · Vision · Count · Locate): what the app can do =====
+// Used ONLY when the question names the CAI app, so ordinary topics (GPS, map, share...) are never hijacked.
+export const CAI_APP_DB = [
+  { id: "overview", keywords: [], info: "📱 CAI (KHOEM-AI · Vision · Count · Locate)៖ កម្មវិធីវេបដែលរត់លើទូរស័ព្ទ Android តាម Termux (បើកនៅ http://localhost:5180/cai-scan.html) សម្រាប់ ១) រាប់វត្ថុពីរូបថតដោយ AI ២) រកទីតាំងពីរូប ផែនទី link និងឈ្មោះទីកន្លែង ៣) ចែករំលែកទីតាំង តាមដានឧបករណ៍ និងលេខទូរសព្ទ ដោយមានការយល់ព្រមរបស់ម្ចាស់។\n\nផ្ទាំងសំខាន់ ៤៖ Camera · 360° Scan · GPS · Share ហើយម៉ឺនុយខាងក្រោម Home · History · Results · Settings។ មាន ៧ ភាសា (ខ្មែរ English 中文 Français 日本語 Tiếng Việt ไทย)។\n\nសួរបន្តបាន៖ រាប់វត្ថុ · 360° · GPS និងផែនទី · ចែករំលែកទីតាំង · លេខទូរសព្ទ · ឯកជនភាព · ភាសា · របៀបដំណើរការ · ប្រវត្តិ និងនាំចេញ។ ឧទាហរណ៍៖ CAI រាប់វត្ថុបានទេ?" },
+  { id: "count", keywords: ["រាប់", "count", "វត្ថុ", "object", "detect", "ស្គាល់វត្ថុ", "ប្រអប់", "confidence", "ថ្ម", "ផ្លែ", "bulk", "ច្រើនសន្លឹក"], info: "🤖 រាប់វត្ថុក្នុង CAI៖ ថតរូប ឬជ្រើសរូប (Bulk Scan បានច្រើនរូប) ហើយ AI (COCO-SSD ស្គាល់ប្រហែល ៨០ ប្រភេទ ដូចមនុស្ស ឡាន ឆ្មា ដប) រាប់ឲ្យ។ ម៉ូដែលទាញពីអ៊ីនធឺណិតលើកដំបូង។ កម្រិតជឿជាក់ថេរ ៦០% ដូចគ្នាគ្រប់ឧបករណ៍ ហើយមានជម្រើសដកប្រអប់ស្ទួន (IoU > 0.6)។ លទ្ធផលមានប៊ូតុង + − កែលេខ បន្ថែមដោយដៃ Rescan និង «AI ជួយ» (ផ្ញើរូបទៅ AI ខាងក្រៅ តែក្រោយបងបញ្ជាក់)។\n\n🎯 រាប់អ្វីក៏បាន៖ សម្រាប់វត្ថុដែល AI មិនស្គាល់ (សរសៃដែក ថ្ម ផ្លែ ផ្កា) គូសប្រអប់តឹងជុំវិញវត្ថុ ១ ហើយ app រកវត្ថុដូចគ្នា តាមរូបរាង ឬតាមពណ៌។ ចុចលើវង់ដើម្បីលុប ចុចកន្លែងទទេដើម្បីបន្ថែម។ ដំណើរការក្នុងទូរស័ព្ទ ដោយគ្មានម៉ូដែល។ ត្រូវពិនិត្យលទ្ធផលដោយភ្នែកជានិច្ច ព្រោះមិនមែន ១០០% ត្រឹមត្រូវ។" },
+  { id: "scan360", keywords: ["360", "ជុំវិញ", "បង្វិល"], info: "🧊 360° Scan៖ ឈរកណ្ដាល បង្វិលខ្លួនជុំវិញ ថតរូបម្ដងមួយៗ (ជ្រើសចំនួន ៤/៦/៨/១២ រូបក្នុង Settings) ចុច Next រហូតគ្រប់ រួចចុច «បញ្ចប់»។ រូបជាន់គ្នាអាចធ្វើឲ្យរាប់ស្ទួន ដូច្នេះត្រូវកែលេខ + − បន្ទាប់ ហើយ Save។ ក្នុង Settings អាចជ្រើសបូកសរុប (sum) ឬយកធំបំផុតក្នុងរូបមួយ (max)។" },
+  { id: "gps", keywords: ["gps", "ទីតាំងរូប", "exif", "ផែនទី", "map", "ឈ្មោះទីកន្លែង", "place", "link", "photo info", "ព័ត៌មានរូប", "screenshot", "ថតនៅឯណា", "ថតនៅទីណា", "ocr", "អានអក្សរ", "លេខរូបថត"], info: "📍 GPS និងផែនទីក្នុង CAI៖ GPS ក្នុងរូប = កន្លែងដែលថតរូប (មិនមែនទីតាំងវត្ថុ)។ app អាន EXIF (ម៉ាកទូរស័ព្ទ ម៉ោង ISO និង GPS) ហើយវិភាគថារូបពិត screenshot ឬរូបឆ្លងកាត់ Facebook/Telegram។ ប៊ូតុង៖ ផែនទី (OpenStreetMap) · ទីតាំងឧបករណ៍ · វាយ lat,lon ដោយដៃ · link (បិទភ្ជាប់ link Google Maps ឬវាយឈ្មោះទីកន្លែងក្នុងកម្ពុជា ហើយជ្រើសពីបញ្ជីរហូត ៥) · ឈ្មោះទីកន្លែង (ផ្ញើកូអរដោនេទៅ OpenStreetMap តែពេលចុច) · លេខរូបថត និងអានអក្សរក្នុងរូប។\n\n⚠ Android/Chrome ច្រើនតែលុប GPS ពីរូបដែលជ្រើសតាម Photos។ ដើម្បីរក្សា GPS បើក Location tags ក្នុង Camera ហើយជ្រើសរូបតាម Files មិនមែន Photos។ អាចផ្ញើទីតាំងឧបករណ៍ទៅ KI ម្ដងពេលចុច ឬស្វ័យប្រវត្តិរៀងរាល់ ១/៥/១០/១៥ នាទី (ដំណើរការតែពេលទំព័របើក និងអេក្រង់ភ្លឺ ឈប់ក្រោយ ៦០ នាទី)។" },
+  { id: "share", keywords: ["ចែករំលែក", "share", "google", "គណនី", "អ៊ីមែល", "email", "យល់ព្រម", "accept", "ឧបករណ៍", "device", "ទៅវិញទៅមក", "ទប់ស្កាត់"], info: "👥 Share ក្នុង CAI៖ ចូលដោយ Google (app មិនទទួល password)។ ចែករំលែកទីតាំងទៅអ៊ីមែលណាមួយ៖ ម្ចាស់អ៊ីមែលត្រូវចុច «យល់ព្រម» ជាមុន ទើបឃើញ។ រយៈពេល កន្លះម៉ោង ១ ម៉ោង ឬ 24/7 ហើយអាចជ្រើស «ទៅវិញទៅមក»។ បិទ ឬទប់ស្កាត់បានគ្រប់ពេល។ ទីតាំងផ្ញើបានតែពេល app បើកលើឧបករណ៍នោះ។\n\n💻 ឧបករណ៍របស់ខ្ញុំ៖ តាមដានឧបករណ៍ក្នុងគណនីតែមួយ បង្ហាញទីតាំង ម៉ោងចុងក្រោយ ស្ថានភាព បើក/លាក់/បិទ ថ្ម បណ្ដាញ និងការអនុញ្ញាត។ ឧបករណ៍ដែលបើក app មិនបាន (កាមេរ៉ា) ប្រើ key ផ្ញើទីតាំងដោយ HTTP ដែលអាចផ្ញើបានតែទីតាំងឧបករណ៍នោះ។" },
+  { id: "phone", keywords: ["លេខទូរសព្ទ", "លេខទូរស័ព្ទ", "ទូរសព្ទ", "ទូរស័ព្ទ", "phone", "tunnel", "sms", "តំណសុំទីតាំង", "consent"], info: "📞 តាមដានតាមលេខទូរសព្ទ (ដោយការយល់ព្រម)៖ លេខទូរសព្ទតែឯងមិនអាចប្រាប់ទីតាំងបានទេ គឺប្រាប់បានតែប្រទេស ហើយ CAI មិនស្វែងរកទីតាំងលាក់កំបាំងទេ។ វិធី៖ បញ្ចូលលេខ ចុច «ពិនិត្យលេខ» (ឃើញទម្រង់ និងប្រទេសតាមលេខកូដ) រួចបង្កើតតំណសុំទីតាំង ផ្ញើទៅម្ចាស់លេខតាម SMS Telegram WhatsApp ។ល។ ម្ចាស់លេខត្រូវបើកតំណ និងចុចយល់ព្រមដោយខ្លួនឯង ទើបបងឃើញទីតាំង (lat/lon ភាពត្រឹមត្រូវ ម៉ោង ប្រភព ផែនទី)។ ម្ចាស់លេខឈប់បានគ្រប់ពេល បងបញ្ឈប់ ឬលុបបាន ហើយតំណបង្ហាញម្ដងតែមួយ។ ដើម្បីឲ្យតំណបើកលើទូរស័ព្ទផ្សេង ត្រូវមានអាសយដ្ឋាន https សាធារណៈ (tunnel៖ ./ai.sh tunnel)។" },
+  { id: "privacy", keywords: ["ឯកជន", "សុវត្ថិភាព", "privacy", "security", "password", "ពាក្យសម្ងាត់", "ទិន្នន័យ", "data"], info: "🔒 ឯកជនភាពក្នុង CAI៖ រូបថតត្រូវបានវិភាគក្នុងទូរស័ព្ទ (រូបដើមមិនត្រូវបានកែ)។ គ្មានអ្វីផ្ញើតាមអ៊ីនធឺណិត លើកលែងតែពេលបងចុចដោយខ្លួនឯង៖ ផ្ញើទីតាំងទៅ KI, ផែនទី/ឈ្មោះទីកន្លែង (OpenStreetMap), «AI ជួយ» (សុំបញ្ជាក់មុន)។ ការរក្សា/នាំចេញ GPS បិទជាលំនាំដើម។ ចូលដោយ Google មិនរក្សា password។ ការចែករំលែកទីតាំងត្រូវមានការយល់ព្រមពីម្ចាស់ ហើយអាចបិទបានគ្រប់ពេល។ តំណចែករំលែកមាន token ដែលរក្សាតែ hash ហើយមានពេលផុតកំណត់។" },
+  { id: "language", keywords: ["ភាសា", "language", "english", "ជប៉ុន", "ចិន", "ថៃ", "វៀតណាម", "បកប្រែ", "translate"], info: "🌐 ភាសាក្នុង CAI៖ ប៊ូតុងភាសាខាងលើ ប្ដូររវាង ខ្មែរ · English · 中文 · Français · 日本語 · Tiếng Việt · ไทย។ ការជ្រើសរក្សាទុកក្នុងទូរស័ព្ទ។ បើឃើញអក្សរមិនទាន់បកប្រែ សូមរាយការណ៍ ដើម្បីបន្ថែមក្នុងវចនានុក្រម (i18n.js)។" },
+  { id: "run", keywords: ["ដំណើរការ", "ដំឡើង", "install", "restart", "termux", "ai.sh", "port", "server", "npm", "របៀបប្រើ", "how to run", "run"], info: "⚙️ ដំណើរការ CAI (Termux)៖ ពី ~/CAI រត់ ./ai.sh restart (ឬ start/stop) ដែលចាប់ផ្ដើមសេវា ៥៖ app :5180 (បើក http://localhost:5180/cai-scan.html) · share :5181 · geo :5182 (ស្វែងរកឈ្មោះទីកន្លែង/link) · lang :8790 (វចនានុក្រម) · KI :5001។ ./ai.sh tunnel បើក https សាធារណៈ (cloudflared)។ តេស្ត៖ npm test។ បម្រុងទុក database៖ bash cai-backup.sh។" },
+  { id: "history", keywords: ["ប្រវត្តិ", "history", "export", "នាំចេញ", "csv", "json", "save", "រក្សាទុក", "លទ្ធផល", "results"], info: "🕘 ប្រវត្តិ និងលទ្ធផល៖ ចុច Save ដើម្បីរក្សាទុកលទ្ធផលក្នុងទូរស័ព្ទ (រហូត ៣០ កំណត់ត្រា) និងក្នុង KI បើមាន។ History ស្វែងរកតាមម៉ោង/ប្រភេទ ហើយលុបបាន។ Results បូកសរុបគ្រប់ការស្កេន។ នាំចេញ CSV ឬ JSON (មិនមាន GPS លើកលែងតែបើកក្នុង Settings)។" },
+];
+const CAI_NAMED = /(^|[^a-z0-9])cai([^a-z0-9]|$)|(កម្មវិធី|app|application)\s*khoem[- ]?ai|khoem[- ]?ai\s*(app|application|កម្មវិធី)/;
+// A keyword counts only at the start of a word: never inside a Khmer consonant cluster (រាប់ hides inside ប្រាប់ = "tell"),
+// and an English keyword must start at a word boundary (run is not in prune); suffixes are fine (count -> counting).
+function kwHit(q, k) {
+  const ascii = /^[\x00-\x7f]+$/.test(k);
+  for (let i = q.indexOf(k); i !== -1; i = q.indexOf(k, i + 1)) {
+    const p = i ? q[i - 1] : "";
+    if (p === "\u17d2") continue;
+    if (ascii && /[a-z0-9]/.test(p)) continue;
+    return true;
+  }
+  return false;
+}
+export function searchCaiApp(query) {
+  const q = normalizeKnowledgeQuery(query);
+  if (!CAI_NAMED.test(q)) return null;
+  let best = null, bestScore = 0;
+  for (const e of CAI_APP_DB) {
+    let s = 0;
+    for (const k of e.keywords) if (kwHit(q, k)) s += k.length;
+    if (s > bestScore) { best = e; bestScore = s; }
+  }
+  return (best || CAI_APP_DB[0]).info;
+}
+
 // ===== NEW: unified search across ALL databases + fuzzy fallback =====
 
 const ALL_DBS = [
@@ -195,6 +234,9 @@ function isCurrentHealthcareQuestion(q) {
 export function searchAllKnowledge(query) {
   const q = normalizeKnowledgeQuery(query);
   if (!q) return null;
+
+  const caiAnswer = searchCaiApp(q);
+  if (caiAnswer) return caiAnswer;
 
   if (isCurrentHealthcareQuestion(q)) return null;
 
