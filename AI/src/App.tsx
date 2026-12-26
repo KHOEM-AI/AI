@@ -27,6 +27,9 @@ import KsvPanel from "./components/KsvPanel";
 import MessageActions from "./components/MessageActions";
 import HonorificPrompt from "./components/HonorificPrompt";
 import ErrorBoundary from "./components/ErrorBoundary";
+import PastedCard from "./components/PastedCard";
+import { combineMessage, isLongText } from "./lib/pastedText";
+import { LIMITS } from "./lib/inputGuard";
 import { loadHonorific, saveHonorific, type Honorific } from "./honorific";
 import { loadLanguage, saveLanguage, type LanguageCode, type LanguageOption } from "./language";
 import { LanguageProvider, getTranslations } from "./i18n";
@@ -85,6 +88,10 @@ function AppInner() {
   const k = useKhoem(language);
   const { messages, isSending, error, sendMessage, regenerate, setFeedback, clearConversation } = useChat(honorific);
   const [input, setInput] = useState("");
+  const [pastes, setPastes] = useState<{ id: number; text: string }[]>([]);
+  const pasteId = useRef(0);
+  const outgoing = combineMessage(input, pastes.map((p) => p.text));
+  const tooLong = outgoing.length > LIMITS.text;
   const mic = useSpeechInput(language, (text) =>
     setInput((prev) => (prev ? prev + " " : "") + text),
   );
@@ -172,9 +179,18 @@ function AppInner() {
   }, [messages, isSending]);
 
   function handleSend() {
-    if (!input.trim()) return;
-    sendMessage(input);
+    if (!outgoing || tooLong || isSending) return;
+    sendMessage(outgoing);
     setInput("");
+    setPastes([]);
+  }
+
+  function handlePaste(e: React.ClipboardEvent<HTMLTextAreaElement>) {
+    const text = e.clipboardData.getData("text/plain");
+    if (!isLongText(text)) return;
+    e.preventDefault();
+    const id = ++pasteId.current;
+    setPastes((prev) => [...prev, { id, text }]);
   }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
@@ -333,7 +349,7 @@ function AppInner() {
           {messages.map((m, idx) => (
             <Fragment key={m.id}>
             <div className={`bubble bubble--${m.role}`}>
-              <div className="bubble__text">{m.text}</div>
+              <div className="bubble__text">{m.role === "user" && isLongText(m.text) ? <PastedCard text={m.text} preview /> : m.text}</div>
               {m.role === "user" && <EmotionBadge text={m.text} />}
               </div>
             {m.role === "assistant" && (
@@ -354,12 +370,21 @@ function AppInner() {
           {error && <div className="error-banner">{error}</div>}
         </main>
 
-        <footer className="app__composer">
+        <footer className={"app__composer" + (pastes.length || tooLong ? " app__composer--pastes" : "")}>
+          {pastes.length > 0 && (
+            <div className="composer__pastes">
+              {pastes.map((p) => (
+                <PastedCard key={p.id} text={p.text} onRemove={() => setPastes((prev) => prev.filter((x) => x.id !== p.id))} />
+              ))}
+            </div>
+          )}
+          {tooLong && <div className="composer__notice" role="alert">អត្ថបទវែងពេក ({outgoing.length}/{LIMITS.text})</div>}
           <textarea
             className="composer__input"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
+            onPaste={handlePaste}
             placeholder={k("ai.menu.chatPlaceholder") || t.composerPlaceholder}
             rows={1}
           />
@@ -377,7 +402,7 @@ function AppInner() {
           <button
             className="composer__send"
             onClick={handleSend}
-            disabled={isSending || !input.trim()}
+            disabled={isSending || !outgoing || tooLong}
             aria-label={k("ai.menu.chatSendAria") || t.sendAria}
           >
             {k("ai.menu.chatSend") || t.send}
