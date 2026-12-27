@@ -27,4 +27,9 @@ describe("translate questions", () => {
   it("falls through when the service is down", async () => {
     expect(await translateReply("translate house to khmer", async () => { throw new Error("down"); })).toBe(null);
   });
+  it("understands many target languages", () => {
+    expect(parseTranslateAsk("បកប្រែ រក្សាទុក ទៅភាសាបារាំង").to).toBe("fr");
+    expect(parseTranslateAsk("Save ជាភាសាជប៉ុនថាម៉េច").to).toBe("ja");
+    expect(parseTranslateAsk("translate cancel to Spanish").to).toBe("es");
+  });
 });
